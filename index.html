@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Process Pro AI — Central de Ajuda</title>
+
+  <!-- Font (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind via CDN (produção: preferir build local) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"] },
+          colors: {
+            primary: "#1e3a8a",
+            bg: "#ffffff",
+            fg: "#1f2937",
+            muted: "#f3f4f6",
+            mutedFg: "#6b7280",
+            border: "#e5e7eb",
+            success: "#10b981",
+            warn: "#f59e0b",
+            danger: "#ef4444",
+            info: "#3b82f6"
+          },
+          boxShadow: {
+            soft: "0 10px 30px rgba(15, 23, 42, 0.08)",
+            lift: "0 16px 40px rgba(15, 23, 42, 0.12)"
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Premium micro-animations */
+    .lift { transform: translateY(0); transition: transform .18s ease, box-shadow .18s ease; }
+    .lift:hover { transform: translateY(-2px); box-shadow: var(--tw-shadow-lift); }
+    .ring-pulse { box-shadow: 0 0 0 0 rgba(30, 58, 138, 0.35); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(30,58,138,.35)} 70%{box-shadow:0 0 0 10px rgba(30,58,138,0)} 100%{box-shadow:0 0 0 0 rgba(30,58,138,0)} }
+
+    /* Lightbox */
+    .modal-backdrop { background: rgba(2,6,23,.62); backdrop-filter: blur(6px); }
+    .no-scroll { overflow: hidden; }
+
+    /* Simple fade */
+    .fade-enter { opacity: 0; transform: translateY(8px); }
+    .fade-enter-active { opacity: 1; transform: translateY(0); transition: opacity .18s ease, transform .18s ease; }
+    .fade-exit { opacity: 1; transform: translateY(0); }
+    .fade-exit-active { opacity: 0; transform: translateY(8px); transition: opacity .18s ease, transform .18s ease; }
+
+    /* Cut corners on scrollbar aesthetics */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,.6); border-radius: 999px; border: 2px solid rgba(255,255,255,.7); }
+    ::-webkit-scrollbar-track { background: rgba(241,245,249,.7); }
+
+    /* Print placeholder */
+    .img-fallback {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(59,130,246,.18), transparent 45%),
+        radial-gradient(circle at 70% 40%, rgba(16,185,129,.14), transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(245,158,11,.12), transparent 45%),
+        linear-gradient(to bottom, #ffffff, #f8fafc);
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-white font-sans text-fg">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-40 border-b border-border bg-white/80 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+      <div class="flex items-center gap-3">
+        <button id="btnSidebar" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-white hover:bg-muted transition" aria-label="Abrir menu">
+          <!-- hamburger -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" class="text-fg" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl bg-primary/10 ring-1 ring-primary/20 flex items-center justify-center">
+            <div class="h-6 w-6 rounded-lg bg-primary text-white flex items-center justify-center text-xs font-bold">HB</div>
+          </div>
+          <div class="leading-tight">
+            <div class="text-sm font-semibold text-primary">Process Pro AI</div>
+            <div class="text-xs text-mutedFg">Central de Ajuda — Hub Business</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="#contato" class="hidden sm:inline-flex items-center gap-2 rounded-xl border border-border bg-white px-3 py-2 text-sm font-medium text-fg hover:bg-muted transition">
+          <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-success/15 text-success">💬</span>
+          Suporte
+        </a>
+        <button id="btnAvatar" class="inline-flex items-center gap-2 rounded-2xl border border-border bg-white px-2 py-1.5 hover:bg-muted transition">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white font-semibold">TS</span>
+          <span class="hidden sm:block text-sm font-medium">Thalles</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="text-mutedFg" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div id="avatarMenu" class="hidden absolute right-4 top-16 w-44 rounded-2xl border border-border bg-white shadow-soft overflow-hidden">
+          <a class="block px-4 py-3 text-sm hover:bg-muted" href="#perfil">Meu Perfil</a>
+          <a class="block px-4 py-3 text-sm hover:bg-muted" href="#top">Voltar ao topo</a>
+          <a class="block px-4 py-3 text-sm hover:bg-muted text-danger" href="javascript:void(0)" onclick="toast('Sessão finalizada (demo).', 'info')">Sair</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar + overlay -->
+  <div id="sidebarOverlay" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50"></div>
+    <aside class="absolute left-0 top-0 h-full w-[320px] bg-white shadow-soft border-r border-border">
+      <div class="flex items-center justify-between p-5 border-b border-border">
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl bg-primary/10 ring-1 ring-primary/20 flex items-center justify-center">
+            <div class="h-6 w-6 rounded-lg bg-primary text-white flex items-center justify-center text-xs font-bold">HB</div>
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-primary">Process Pro AI</div>
+            <div class="text-xs text-mutedFg">Hub Business</div>
+          </div>
+        </div>
+        <button id="btnSidebarClose" class="h-10 w-10 rounded-xl border border-border hover:bg-muted transition inline-flex items-center justify-center" aria-label="Fechar menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="text-fg" aria-hidden="true">
+            <path d="M6 6l12 12M18 6l-12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="p-3">
+        <a href="#dashboard" class="nav-item nav-active" data-nav="Dashboard">🏠 <span>Dashboard</span></a>
+        <a href="#prints" class="nav-item" data-nav="Novo Processo">➕ <span>Novo Processo</span></a>
+        <a href="#prints" class="nav-item" data-nav="Biblioteca">📚 <span>Biblioteca</span></a>
+        <a href="#prints" class="nav-item" data-nav="Checklist">✅ <span>Checklist</span></a>
+        <a href="#prints" class="nav-item" data-nav="Soluções Rápidas">💡 <span>Soluções Rápidas</span></a>
+        <a href="#relatorios" class="nav-item" data-nav="Relatórios">📊 <span>Relatórios</span></a>
+        <a href="#faq" class="nav-item" data-nav="Ajuda">❓ <span>Ajuda</span></a>
+        <a href="#sobre" class="nav-item" data-nav="Sobre Nós">ℹ️ <span>Sobre Nós</span></a>
+      </nav>
+
+      <div class="absolute bottom-0 left-0 right-0 border-t border-border p-4">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white font-semibold">TS</span>
+          <div class="leading-tight">
+            <div class="text-sm font-semibold">Thalles Sampaio</div>
+            <div class="text-xs text-mutedFg">thalles@hubbusiness.com.br</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <main id="top">
+    <!-- Premium hero -->
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 -z-10">
+        <div class="absolute -top-24 left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-gradient-to-br from-primary/10 via-info/10 to-success/10 blur-3xl"></div>
+        <div class="absolute bottom-[-160px] right-[-140px] h-[420px] w-[420px] rounded-full bg-gradient-to-br from-warn/10 via-primary/10 to-white blur-3xl"></div>
+      </div>
+
+      <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-18">
+        <div class="grid gap-10 lg:grid-cols-[1.2fr_.8fr] lg:items-center">
+          <div>
+            <div class="inline-flex items-center gap-2 rounded-full border border-border bg-white/70 px-3 py-1 text-xs font-medium text-mutedFg">
+              <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-primary">✨</span>
+              Ajuda oficial do Process Pro AI
+            </div>
+            <h1 class="mt-4 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
+              Central de Ajuda <span class="text-primary">premium</span> para você gerar e implementar POPs com IA.
+            </h1>
+            <p class="mt-4 max-w-xl text-base leading-relaxed text-mutedFg">
+              Encontre guias, prints, passo a passo e respostas rápidas. Tudo pensado para empresários e gestores sem linguagem técnica desnecessária.
+            </p>
+
+            <!-- Search -->
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div class="relative w-full sm:max-w-xl">
+                <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mutedFg">🔎</span>
+                <input id="globalSearch" type="text" placeholder="Buscar: login, onboarding, checklist, relatórios..."
+                  class="w-full rounded-2xl border border-border bg-white px-10 py-3 text-sm outline-none ring-0 placeholder:text-mutedFg focus:border-primary/50 focus:ring-4 focus:ring-primary/10" />
+              </div>
+              <button id="btnSearchClear" class="rounded-2xl border border-border bg-white px-4 py-3 text-sm font-medium hover:bg-muted transition">
+                Limpar
+              </button>
+            </div>
+
+            <!-- Quick actions -->
+            <div class="mt-7 grid gap-4 sm:grid-cols-3">
+              <button id="btnTour" class="lift rounded-2xl border border-border bg-white p-5 text-left shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <div class="text-sm font-semibold">Tour guiado</div>
+                    <div class="mt-1 text-xs text-mutedFg">Conheça o fluxo do app em 90s</div>
+                  </div>
+                  <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">▶</span>
+                </div>
+              </button>
+
+              <a href="downloads/ProcessProAI_Guia_Completo.pdf" download class="lift rounded-2xl border border-border bg-white p-5 text-left shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <div class="text-sm font-semibold">Baixar apostila</div>
+                    <div class="mt-1 text-xs text-mutedFg">PDF completo com índice</div>
+                  </div>
+                  <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-info/10 text-info">⬇</span>
+                </div>
+              </a>
+
+              <a href="https://api.whatsapp.com/send/?phone=62996557262" target="_blank" rel="noreferrer" class="lift rounded-2xl border border-border bg-white p-5 text-left shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <div class="text-sm font-semibold">Falar com suporte</div>
+                    <div class="mt-1 text-xs text-mutedFg">WhatsApp Hub Business</div>
+                  </div>
+                  <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-success/10 text-success">💬</span>
+                </div>
+              </a>
+            </div>
+
+            <!-- Trust strip -->
+            <div class="mt-7 flex flex-wrap items-center gap-2 text-xs text-mutedFg">
+              <span class="inline-flex items-center gap-2 rounded-full border border-border bg-white/70 px-3 py-1"><span class="h-2 w-2 rounded-full bg-success"></span> UX didático</span>
+              <span class="inline-flex items-center gap-2 rounded-full border border-border bg-white/70 px-3 py-1"><span class="h-2 w-2 rounded-full bg-info"></span> Prints 1:1 com o produto</span>
+              <span class="inline-flex items-center gap-2 rounded-full border border-border bg-white/70 px-3 py-1"><span class="h-2 w-2 rounded-full bg-warn"></span> Passo a passo</span>
+            </div>
+          </div>
+
+          <!-- Right: featured card -->
+          <div class="lift rounded-3xl border border-border bg-white p-6 shadow-soft">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <div class="text-sm font-semibold">Comece pelo essencial</div>
+                <div class="mt-1 text-xs text-mutedFg">Primeiro acesso → primeiro POP → checklist</div>
+              </div>
+              <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-white ring-pulse">✨</span>
+            </div>
+
+            <ol class="mt-5 space-y-3 text-sm">
+              <li class="flex gap-3"><span class="mt-0.5 inline-flex h-6 w-6 items-center justify-center rounded-lg bg-muted text-fg text-xs font-semibold">1</span> Faça login e conclua o onboarding da empresa.</li>
+              <li class="flex gap-3"><span class="mt-0.5 inline-flex h-6 w-6 items-center justify-center rounded-lg bg-muted text-fg text-xs font-semibold">2</span> Crie um POP com IA (detalhe o gargalo e o objetivo).</li>
+              <li class="flex gap-3"><span class="mt-0.5 inline-flex h-6 w-6 items-center justify-center rounded-lg bg-muted text-fg text-xs font-semibold">3</span> Gere plano de ação + checklist e acompanhe o progresso.</li>
+            </ol>
+
+            <div class="mt-6 flex flex-col gap-2 sm:flex-row">
+              <a href="#prints" class="inline-flex items-center justify-center rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-white hover:brightness-95 transition">
+                Ver prints do sistema
+              </a>
+              <a href="#faq" class="inline-flex items-center justify-center rounded-2xl border border-primary/30 bg-white px-4 py-3 text-sm font-semibold text-primary hover:bg-primary/5 transition">
+                Ir para FAQ
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Guide + Screenshots -->
+    <section id="prints" class="mx-auto max-w-7xl px-4 pb-6 sm:px-6">
+      <div class="mt-6 rounded-3xl border border-border bg-white p-6 shadow-sm">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 class="text-xl font-semibold tracking-tight">Guia visual (prints do sistema)</h2>
+            <p class="mt-1 text-sm text-mutedFg">Clique em um print para ampliar. Pesquise por tela ou recurso.</p>
+          </div>
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div class="relative">
+              <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mutedFg">🔎</span>
+              <input id="shotSearch" type="text" placeholder="Buscar prints..."
+                class="w-full rounded-2xl border border-border bg-white px-10 py-2.5 text-sm outline-none focus:border-primary/50 focus:ring-4 focus:ring-primary/10 sm:w-72" />
+            </div>
+            <button id="btnShotClear" class="rounded-2xl border border-border bg-white px-4 py-2.5 text-sm font-medium hover:bg-muted transition">Limpar</button>
+          </div>
+        </div>
+
+        <!-- Carousel -->
+        <div class="mt-6 relative">
+          <button id="btnPrev" class="absolute left-2 top-1/2 z-10 -translate-y-1/2 rounded-2xl border border-border bg-white/90 px-3 py-2 text-sm hover:bg-muted transition shadow-sm">←</button>
+          <button id="btnNext" class="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-2xl border border-border bg-white/90 px-3 py-2 text-sm hover:bg-muted transition shadow-sm">→</button>
+
+          <div id="carousel" class="flex gap-4 overflow-x-auto scroll-smooth pb-2 pr-6">
+            <!-- cards injected by JS -->
+          </div>
+        </div>
+
+        <!-- Grid -->
+        <div class="mt-8">
+          <div class="flex items-center justify-between">
+            <div class="text-sm text-mutedFg"><span id="shotCount" class="font-semibold text-fg">0</span> prints exibidos</div>
+            <div class="flex items-center gap-2 text-xs text-mutedFg">
+              <span class="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 bg-white"><span class="h-2 w-2 rounded-full bg-success"></span> Ativo</span>
+              <span class="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 bg-white"><span class="h-2 w-2 rounded-full bg-warn"></span> Rascunho</span>
+              <span class="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 bg-white"><span class="h-2 w-2 rounded-full bg-info"></span> Info</span>
+            </div>
+          </div>
+
+          <div id="shotGrid" class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <!-- cards injected -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Guide by functionality -->
+    <section id="guias" class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <div class="grid gap-6 lg:grid-cols-[.9fr_1.1fr]">
+        <div class="rounded-3xl border border-border bg-white p-6 shadow-sm">
+          <h3 class="text-xl font-semibold tracking-tight">Guia por funcionalidade</h3>
+          <p class="mt-1 text-sm text-mutedFg">Abra um guia e siga o passo a passo com prints sugeridos.</p>
+
+          <div id="guideCards" class="mt-5 grid gap-3">
+            <!-- guides injected -->
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-border bg-white p-6 shadow-sm">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-xl font-semibold tracking-tight" id="guideTitle">Selecione um guia</h3>
+              <p class="mt-1 text-sm text-mutedFg" id="guideSubtitle">Aqui você verá o passo a passo e as telas recomendadas.</p>
+            </div>
+            <button id="btnFavoriteGuide" class="hidden rounded-2xl border border-border bg-white px-3 py-2 text-sm hover:bg-muted transition">⭐ Favoritar</button>
+          </div>
+
+          <div class="mt-5 space-y-4" id="guideSteps">
+            <div class="rounded-2xl border border-border bg-muted p-5 text-sm text-mutedFg">
+              Dica: use a busca do topo para achar rapidamente "novo processo", "checklist", "treinamento" etc.
+            </div>
+          </div>
+
+          <div class="mt-6 rounded-2xl border border-border bg-white p-5">
+            <div class="text-sm font-semibold">Este guia foi útil?</div>
+            <div class="mt-3 flex gap-2">
+              <button class="rounded-2xl bg-success px-4 py-2 text-sm font-semibold text-white hover:brightness-95 transition" onclick="toast('Obrigado! Vamos manter esse padrão de clareza.', 'success')">Sim</button>
+              <button class="rounded-2xl border border-border bg-white px-4 py-2 text-sm font-semibold hover:bg-muted transition" onclick="toast('Entendido. Diga o que faltou para melhorarmos.', 'info')">Não</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="mx-auto max-w-7xl px-4 pb-14 sm:px-6">
+      <div class="rounded-3xl border border-border bg-white p-6 shadow-sm">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 class="text-xl font-semibold tracking-tight">Perguntas frequentes</h2>
+            <p class="mt-1 text-sm text-mutedFg">Respostas rápidas e detalhadas para as dúvidas mais comuns.</p>
+          </div>
+          <div class="relative">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mutedFg">🔎</span>
+            <input id="faqSearch" type="text" placeholder="Buscar no FAQ..."
+              class="w-full rounded-2xl border border-border bg-white px-10 py-2.5 text-sm outline-none focus:border-primary/50 focus:ring-4 focus:ring-primary/10 sm:w-72" />
+          </div>
+        </div>
+
+        <div id="faqList" class="mt-5 divide-y divide-border">
+          <!-- faq injected -->
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="sobre" class="mx-auto max-w-7xl px-4 pb-14 sm:px-6">
+      <div class="rounded-3xl border border-border bg-gradient-to-br from-white to-muted p-7 shadow-sm">
+        <div class="grid gap-6 lg:grid-cols-3 lg:items-center">
+          <div class="lg:col-span-2">
+            <h2 class="text-xl font-semibold tracking-tight">Sobre o Process Pro AI</h2>
+            <p class="mt-2 text-sm text-mutedFg leading-relaxed">
+              O Process Pro AI é uma plataforma do <span class="font-semibold text-fg">Hub Business</span> para criar, gerenciar e implementar Procedimentos Operacionais Padrão (POPs)
+              em minutos — com IA e foco em execução real no dia a dia da empresa.
+            </p>
+
+            <div class="mt-5 grid gap-3 sm:grid-cols-2">
+              <div class="rounded-2xl border border-border bg-white p-5">
+                <div class="text-sm font-semibold">Missão</div>
+                <div class="mt-1 text-sm text-mutedFg">Democratizar acesso a processos de qualidade.</div>
+              </div>
+              <div class="rounded-2xl border border-border bg-white p-5">
+                <div class="text-sm font-semibold">Visão</div>
+                <div class="mt-1 text-sm text-mutedFg">Ser referência em gestão de processos com IA.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-border bg-white p-6 shadow-sm">
+            <div class="flex items-center gap-4">
+              <div class="h-14 w-14 rounded-2xl bg-primary/10 ring-1 ring-primary/20 flex items-center justify-center">
+                <span class="text-primary text-lg font-bold">TS</span>
+              </div>
+              <div>
+                <div class="text-sm font-semibold">Thalles Sampaio</div>
+                <div class="text-xs text-mutedFg">Fundador do Hub Business</div>
+              </div>
+            </div>
+            <p class="mt-4 text-sm text-mutedFg leading-relaxed">
+              Empresário e mentor. Foco em gestão financeira e processos aplicáveis para PMEs.
+            </p>
+            <div class="mt-5 flex flex-col gap-2">
+              <a href="https://api.whatsapp.com/send/?phone=62996557262" target="_blank" rel="noreferrer"
+                 class="inline-flex items-center justify-center rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-white hover:brightness-95 transition">
+                Falar no WhatsApp
+              </a>
+              <a href="#prints" class="inline-flex items-center justify-center rounded-2xl border border-border bg-white px-4 py-3 text-sm font-semibold text-fg hover:bg-muted transition">
+                Ver prints do sistema
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contato" class="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+      <div class="rounded-3xl border border-border bg-white p-7 shadow-sm">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-xl font-semibold tracking-tight">Contato</h2>
+            <p class="mt-1 text-sm text-mutedFg">Suporte, comercial e dúvidas sobre implementação.</p>
+          </div>
+          <a href="https://api.whatsapp.com/send/?phone=62996557262" target="_blank" rel="noreferrer"
+             class="inline-flex items-center justify-center rounded-2xl bg-success px-4 py-3 text-sm font-semibold text-white hover:brightness-95 transition">
+            Abrir WhatsApp
+          </a>
+        </div>
+
+        <div class="mt-6 grid gap-4 md:grid-cols-3">
+          <div class="rounded-2xl border border-border bg-white p-5">
+            <div class="text-sm font-semibold">WhatsApp</div>
+            <div class="mt-1 text-sm text-mutedFg">+55 62 99655-7262</div>
+          </div>
+          <div class="rounded-2xl border border-border bg-white p-5">
+            <div class="text-sm font-semibold">Empresa</div>
+            <div class="mt-1 text-sm text-mutedFg">Hub Business</div>
+          </div>
+          <div class="rounded-2xl border border-border bg-white p-5">
+            <div class="text-sm font-semibold">Apostila</div>
+            <a class="mt-1 block text-sm text-primary hover:underline" href="downloads/ProcessProAI_Guia_Completo.pdf" download>Baixar PDF completo</a>
+          </div>
+        </div>
+
+        <div class="mt-6 text-xs text-mutedFg">
+          © 2026 Hub Business. Todos os direitos reservados.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox Modal -->
+  <div id="modal" class="fixed inset-0 z-[60] hidden">
+    <div class="modal-backdrop absolute inset-0"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div class="w-full max-w-5xl">
+        <div class="rounded-3xl border border-border bg-white shadow-soft overflow-hidden">
+          <div class="flex items-center justify-between border-b border-border bg-gradient-to-b from-white to-muted px-5 py-4">
+            <div>
+              <div id="modalTitle" class="text-sm font-semibold">Print</div>
+              <div id="modalDesc" class="text-xs text-mutedFg">Descrição</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnModalFav" class="rounded-2xl border border-border bg-white px-3 py-2 text-sm hover:bg-muted transition">⭐</button>
+              <button id="btnModalClose" class="rounded-2xl border border-border bg-white px-3 py-2 text-sm hover:bg-muted transition">Fechar</button>
+            </div>
+          </div>
+
+          <!-- Device Frame -->
+          <div class="bg-muted p-4 sm:p-6">
+            <div class="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+              <div class="flex items-center justify-between border-b border-border bg-gradient-to-b from-white to-muted px-4 py-3">
+                <div class="flex items-center gap-2">
+                  <span class="h-3 w-3 rounded-full bg-red-400/90"></span>
+                  <span class="h-3 w-3 rounded-full bg-yellow-400/90"></span>
+                  <span class="h-3 w-3 rounded-full bg-green-400/90"></span>
+                </div>
+                <div id="deviceTitle" class="text-xs font-medium text-mutedFg">Process Pro AI</div>
+                <div class="w-[52px]"></div>
+              </div>
+              <div class="bg-muted p-3">
+                <div class="rounded-xl border border-border bg-white p-2">
+                  <img id="modalImg" class="w-full max-h-[72vh] object-contain rounded-lg img-fallback" alt="Print do sistema" />
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 grid gap-3 sm:grid-cols-3">
+              <button id="btnOpenFolder" class="rounded-2xl border border-border bg-white px-4 py-3 text-sm font-semibold hover:bg-muted transition">
+                Caminho do arquivo
+              </button>
+              <button id="btnCopyAlt" class="rounded-2xl border border-border bg-white px-4 py-3 text-sm font-semibold hover:bg-muted transition">
+                Copiar alt-text
+              </button>
+              <button id="btnUseInGuide" class="rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-white hover:brightness-95 transition">
+                Usar no guia
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 text-center text-xs text-white/80">
+          Dica: ESC fecha • Setas ← → navegam pelos prints
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tour Modal -->
+  <div id="tour" class="fixed inset-0 z-[70] hidden">
+    <div class="modal-backdrop absolute inset-0"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div class="w-full max-w-2xl rounded-3xl border border-border bg-white shadow-soft overflow-hidden">
+        <div class="flex items-center justify-between border-b border-border bg-gradient-to-b from-white to-muted px-5 py-4">
+          <div>
+            <div class="text-sm font-semibold">Tour guiado (rápido)</div>
+            <div class="text-xs text-mutedFg">Você vai entender o fluxo completo do app em poucos cliques.</div>
+          </div>
+          <button id="btnTourClose" class="rounded-2xl border border-border bg-white px-3 py-2 text-sm hover:bg-muted transition">Fechar</button>
+        </div>
+        <div class="p-6">
+          <ol id="tourSteps" class="space-y-3 text-sm">
+            <!-- injected -->
+          </ol>
+          <div class="mt-6 flex items-center justify-between">
+            <button id="btnTourPrev" class="rounded-2xl border border-border bg-white px-4 py-2.5 text-sm font-semibold hover:bg-muted transition">← Voltar</button>
+            <div class="text-xs text-mutedFg"><span id="tourIndex">1</span>/<span id="tourTotal">5</span></div>
+            <button id="btnTourNext" class="rounded-2xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:brightness-95 transition">Próximo →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed right-4 top-20 z-[80] hidden w-[340px] rounded-2xl border border-border bg-white shadow-soft overflow-hidden">
+    <div class="flex items-start gap-3 p-4">
+      <div id="toastIcon" class="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">✓</div>
+      <div class="min-w-0">
+        <div id="toastTitle" class="text-sm font-semibold">Tudo certo</div>
+        <div id="toastMsg" class="mt-0.5 text-sm text-mutedFg">Mensagem</div>
+      </div>
+      <button class="ml-auto rounded-xl border border-border bg-white px-2.5 py-1.5 text-xs hover:bg-muted transition" onclick="hideToast()">Fechar</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== Data =====
+    const screenshots = [
+      { id: 1,  file: "assets/screenshots/01_login.png", title: "Login", desc: "Tela de login com abas Login/Cadastro.", tags: ["primeiros passos", "login"] },
+      { id: 2,  file: "assets/screenshots/02_onboarding.png", title: "Onboarding", desc: "Cadastro da empresa para personalização.", tags: ["primeiros passos", "empresa"] },
+      { id: 3,  file: "assets/screenshots/03_dashboard.png", title: "Dashboard", desc: "Métricas, ações rápidas e processos recentes.", tags: ["visão geral", "métricas"] },
+      { id: 21, file: "assets/screenshots/21_dashboard_vazio.png", title: "Dashboard (estado vazio)", desc: "Primeira experiência sem processos.", tags: ["estado vazio"] },
+      { id: 4,  file: "assets/screenshots/04_novo_processo_form.png", title: "Novo Processo (form)", desc: "Formulário para gerar POP com IA.", tags: ["pop", "ia"] },
+      { id: 5,  file: "assets/screenshots/05_novo_processo_loading.png", title: "Novo Processo (loading)", desc: "Tela durante a geração do POP.", tags: ["pop", "ia"] },
+      { id: 6,  file: "assets/screenshots/06_novo_processo_resultado.png", title: "Novo Processo (resultado)", desc: "POP gerado + insights + salvar.", tags: ["pop", "insights"] },
+      { id: 7,  file: "assets/screenshots/07_biblioteca.png", title: "Biblioteca", desc: "Grid de processos com filtros e ações.", tags: ["organização", "processos"] },
+      { id: 22, file: "assets/screenshots/22_biblioteca_vazia.png", title: "Biblioteca (estado vazio)", desc: "Biblioteca sem processos.", tags: ["estado vazio"] },
+      { id: 8,  file: "assets/screenshots/08_detalhes_pop.png", title: "Detalhes (aba POP)", desc: "Visualização completa do procedimento.", tags: ["detalhes", "pop"] },
+      { id: 9,  file: "assets/screenshots/09_detalhes_planos_acao.png", title: "Detalhes (planos de ação)", desc: "Planos, status e checklist expansível.", tags: ["implementação", "checklist"] },
+      { id: 10, file: "assets/screenshots/10_detalhes_treinamentos.png", title: "Detalhes (treinamentos)", desc: "Materiais de treinamento gerados.", tags: ["treinamento"] },
+      { id: 19, file: "assets/screenshots/19_dialog_gerar_treinamento.png", title: "Dialog: gerar treinamento", desc: "Modal para configurar tipo e duração.", tags: ["treinamento", "modal"] },
+      { id: 18, file: "assets/screenshots/18_chat_ia_aberto.png", title: "Chat IA aberto", desc: "Edição conversacional do documento.", tags: ["ia", "edição"] },
+      { id: 11, file: "assets/screenshots/11_checklist_overview.png", title: "Checklist (overview)", desc: "Visão geral dos checklists e progresso.", tags: ["checklist", "execução"] },
+      { id: 12, file: "assets/screenshots/12_solucoes_rapidas.png", title: "Soluções rápidas", desc: "Resolver problemas e inserir em um POP.", tags: ["ia", "soluções"] },
+      { id: 13, file: "assets/screenshots/13_relatorios.png", title: "Relatórios", desc: "Gráficos de status, departamentos e execução.", tags: ["métricas", "relatórios"] },
+      { id: 14, file: "assets/screenshots/14_perfil.png", title: "Perfil", desc: "Informações do usuário e da empresa.", tags: ["conta", "perfil"] },
+      { id: 15, file: "assets/screenshots/15_ajuda.png", title: "Ajuda", desc: "FAQ e guias da plataforma.", tags: ["ajuda", "faq"] },
+      { id: 16, file: "assets/screenshots/16_sobre_nos.png", title: "Sobre nós", desc: "Informações sobre a empresa e fundador.", tags: ["institucional"] },
+      { id: 17, file: "assets/screenshots/17_menu_lateral.png", title: "Menu lateral", desc: "Sidebar/hamburguer aberto com navegação.", tags: ["navegação"] },
+      { id: 20, file: "assets/screenshots/20_toast_sucesso.png", title: "Toast de sucesso", desc: "Notificação de ação concluída.", tags: ["feedback", "ui"] }
+    ].sort((a,b)=>a.id-b.id);
+
+    const guides = [
+      {
+        id: "primeiro-acesso",
+        title: "Primeiro acesso",
+        subtitle: "Login → Onboarding → Dashboard",
+        steps: [
+          "Acesse a tela de Login e entre com seu e-mail e senha.",
+          "No primeiro acesso, preencha o Onboarding com os dados da empresa.",
+          "Chegue no Dashboard e use o botão 'Novo Processo' para começar."
+        ],
+        shots: [1,2,3]
+      },
+      {
+        id: "criar-pop",
+        title: "Criar seu primeiro POP",
+        subtitle: "Formulário → Geração → Revisão → Salvar",
+        steps: [
+          "Clique em 'Novo Processo' e preencha Perfil da Empresa e Departamento.",
+          "Descreva a dor operacional e o resultado esperado com detalhes.",
+          "Aguarde a geração, revise o POP e salve como Ativo ou Rascunho."
+        ],
+        shots: [4,5,6]
+      },
+      {
+        id: "implementar",
+        title: "Implementar (Planos + Checklist)",
+        subtitle: "Plano de ação → Checklist → Execução",
+        steps: [
+          "Abra um POP na Biblioteca e vá para a aba 'Planos de Ação'.",
+          "Gere um plano e use 'Gerar com IA' para criar o checklist automaticamente.",
+          "Marque tarefas concluídas e acompanhe o progresso."
+        ],
+        shots: [7,9,11]
+      },
+      {
+        id: "treinar",
+        title: "Treinar equipe",
+        subtitle: "Treinamentos → Configurar → PDF/Impressão",
+        steps: [
+          "No POP, vá para a aba 'Treinamentos' e clique em 'Gerar Treinamento'.",
+          "Escolha o tipo (Operacional/Comercial/Liderança) e a duração.",
+          "Exporte em PDF ou imprima para aplicar no time."
+        ],
+        shots: [10,19]
+      },
+      {
+        id: "resolver-rapido",
+        title: "Resolver um problema rápido",
+        subtitle: "Soluções Rápidas → Gerar → Inserir em POP",
+        steps: [
+          "Descreva o problema com contexto e exemplos do dia a dia.",
+          "Gere uma solução com IA e revise o texto.",
+          "Selecione um POP existente e insira a solução."
+        ],
+        shots: [12]
+      },
+      {
+        id: "analisar",
+        title: "Analisar desempenho",
+        subtitle: "Relatórios → Identificar gargalos → Decidir",
+        steps: [
+          "Acesse Relatórios e veja a distribuição por status e departamento.",
+          "Compare a taxa de conclusão e evolução diária de execuções.",
+          "Use isso para priorizar treinamento ou ajustes de processo."
+        ],
+        shots: [13]
+      }
+    ];
+
+    const faqs = [
+      { q: "O que é um POP?", a: "Um POP é um documento que descreve detalhadamente como executar uma tarefa ou processo. Ele padroniza a operação, reduz erros e garante qualidade." },
+      { q: "Como funciona a geração de POPs com IA?", a: "Você preenche o contexto da empresa, departamento, gargalo e objetivo. A IA transforma essas informações em um POP completo com passos, responsabilidades e indicadores." },
+      { q: "Como usar o Chat IA para editar documentos?", a: "Nos detalhes do processo, clique no botão flutuante do Chat IA. Digite o que deseja melhorar (ex.: ‘simplificar linguagem’, ‘adicionar exemplos’) e a IA sugere e aplica ajustes." },
+      { q: "O que são Planos de Ação?", a: "São roteiros práticos para implementar um POP, com etapas, responsáveis e prazos. Eles conectam o documento à execução real." },
+      { q: "Como funcionam os Checklists?", a: "Checklists viram tarefas executáveis. Você acompanha progresso (%), total de tarefas e concluídas. Dá para gerar automaticamente com IA e editar depois." },
+      { q: "Como gerar Treinamentos?", a: "Na aba Treinamentos, clique em ‘Gerar Treinamento’, escolha tipo e duração. O material sai pronto para imprimir/exportar PDF." },
+      { q: "Como copiar conteúdo e exportar PDF?", a: "Na tela de detalhes do POP/planos/treinamentos, use os botões ‘Copiar’, ‘Imprimir’ ou ‘Exportar PDF’." },
+      { q: "O que mostram os Relatórios?", a: "Gráficos e métricas (status, departamentos, tarefas e evolução diária) para você identificar gargalos e tomar decisões." }
+    ];
+
+    // ===== Elements =====
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    const sidebarOverlay = $("#sidebarOverlay");
+    const btnSidebar = $("#btnSidebar");
+    const btnSidebarClose = $("#btnSidebarClose");
+
+    const avatarBtn = $("#btnAvatar");
+    const avatarMenu = $("#avatarMenu");
+
+    const shotSearch = $("#shotSearch");
+    const btnShotClear = $("#btnShotClear");
+    const globalSearch = $("#globalSearch");
+    const btnSearchClear = $("#btnSearchClear");
+
+    const carousel = $("#carousel");
+    const shotGrid = $("#shotGrid");
+    const shotCount = $("#shotCount");
+    const btnPrev = $("#btnPrev");
+    const btnNext = $("#btnNext");
+
+    const guideCards = $("#guideCards");
+    const guideTitle = $("#guideTitle");
+    const guideSubtitle = $("#guideSubtitle");
+    const guideSteps = $("#guideSteps");
+    const btnFavoriteGuide = $("#btnFavoriteGuide");
+
+    const faqList = $("#faqList");
+    const faqSearch = $("#faqSearch");
+
+    const modal = $("#modal");
+    const modalTitle = $("#modalTitle");
+    const modalDesc = $("#modalDesc");
+    const modalImg = $("#modalImg");
+    const deviceTitle = $("#deviceTitle");
+    const btnModalClose = $("#btnModalClose");
+    const btnModalFav = $("#btnModalFav");
+    const btnOpenFolder = $("#btnOpenFolder");
+    const btnCopyAlt = $("#btnCopyAlt");
+    const btnUseInGuide = $("#btnUseInGuide");
+
+    const tour = $("#tour");
+    const btnTour = $("#btnTour");
+    const btnTourClose = $("#btnTourClose");
+    const btnTourPrev = $("#btnTourPrev");
+    const btnTourNext = $("#btnTourNext");
+    const tourSteps = $("#tourSteps");
+    const tourIndex = $("#tourIndex");
+    const tourTotal = $("#tourTotal");
+
+    // ===== State =====
+    let shotQuery = "";
+    let activeShotId = null;
+    let activeGuideId = null;
+    let favorites = JSON.parse(localStorage.getItem("ppai:favorites") || "[]");
+    let tourStep = 0;
+
+    // ===== Helpers =====
+    function setNoScroll(on) {
+      document.body.classList.toggle("no-scroll", on);
+    }
+
+    function toast(message, type="info", title=null) {
+      const el = $("#toast");
+      const icon = $("#toastIcon");
+      const t = $("#toastTitle");
+      const msg = $("#toastMsg");
+
+      const map = {
+        success: { icon: "✓", bg: "bg-success/10", fg: "text-success", title: title || "Sucesso" },
+        info: { icon: "i", bg: "bg-info/10", fg: "text-info", title: title || "Info" },
+        warn: { icon: "!", bg: "bg-warn/10", fg: "text-warn", title: title || "Atenção" },
+        danger: { icon: "×", bg: "bg-danger/10", fg: "text-danger", title: title || "Erro" }
+      };
+      const c = map[type] || map.info;
+
+      icon.className = `mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-xl ${c.bg} ${c.fg}`;
+      icon.textContent = c.icon;
+      t.textContent = c.title;
+      msg.textContent = message;
+
+      el.classList.remove("hidden");
+      setTimeout(() => hideToast(), 4200);
+    }
+    function hideToast(){ $("#toast").classList.add("hidden"); }
+
+    function normalize(s) {
+      return (s || "").toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
+    }
+
+    function isFav(key) { return favorites.includes(key); }
+    function toggleFav(key) {
+      if (isFav(key)) favorites = favorites.filter(x => x !== key);
+      else favorites.push(key);
+      localStorage.setItem("ppai:favorites", JSON.stringify(favorites));
+    }
+
+    function scrollToId(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.classList.add("ring-4","ring-primary/15");
+      setTimeout(()=>el.classList.remove("ring-4","ring-primary/15"), 1200);
+    }
+
+    // ===== Sidebar =====
+    function openSidebar(){ sidebarOverlay.classList.remove("hidden"); setNoScroll(true); }
+    function closeSidebar(){ sidebarOverlay.classList.add("hidden"); setNoScroll(false); }
+    btnSidebar.addEventListener("click", openSidebar);
+    btnSidebarClose.addEventListener("click", closeSidebar);
+    sidebarOverlay.addEventListener("click", (e)=> { if (e.target === sidebarOverlay || e.target.classList.contains("bg-black/50")) closeSidebar(); });
+
+    // nav items style
+    $$(".nav-item").forEach(a=>{
+      a.addEventListener("click", ()=>{
+        $$(".nav-item").forEach(x=>x.classList.remove("nav-active"));
+        a.classList.add("nav-active");
+        closeSidebar();
+      });
+    });
+
+    // ===== Avatar menu =====
+    avatarBtn.addEventListener("click", (e)=>{
+      e.stopPropagation();
+      avatarMenu.classList.toggle("hidden");
+    });
+    document.addEventListener("click", ()=> avatarMenu.classList.add("hidden"));
+
+    // ===== Render Screenshots =====
+    function makeShotCard(s, variant="grid") {
+      const idStr = String(s.id).padStart(2,"0");
+      const key = `shot:${s.id}`;
+      const fav = isFav(key);
+      const badge = fav ? "⭐" : "☆";
+
+      const wrapper = document.createElement("button");
+      wrapper.className = "group text-left";
+      wrapper.type = "button";
+      wrapper.onclick = ()=> openModal(s.id);
+
+      wrapper.innerHTML = `
+        <div class="lift rounded-2xl border border-border bg-white shadow-sm overflow-hidden">
+          <div class="flex items-center justify-between border-b border-border bg-gradient-to-b from-white to-muted px-4 py-3">
+            <div class="text-xs font-semibold text-fg">${idStr} • ${s.title}</div>
+            <div class="text-xs text-mutedFg">${badge}</div>
+          </div>
+          <div class="bg-muted p-3">
+            <div class="rounded-xl border border-border bg-white p-2">
+              <img src="${s.file}" alt="${idStr} — ${s.title}" class="w-full ${variant==='carousel' ? 'h-[170px]' : 'h-[190px]'} object-contain rounded-lg img-fallback"
+                onerror="this.onerror=null; this.removeAttribute('src'); this.classList.add('img-fallback'); this.style.height='${variant==='carousel' ? '170px' : '190px'}'; this.style.display='block';" />
+            </div>
+          </div>
+          <div class="px-4 pb-4">
+            <div class="mt-3 text-sm font-semibold text-fg">${s.title}</div>
+            <div class="mt-1 text-xs text-mutedFg line-clamp-2">${s.desc}</div>
+            <div class="mt-3 flex flex-wrap gap-1.5">
+              ${s.tags.slice(0,3).map(t=>`<span class="rounded-full border border-border bg-white px-2 py-0.5 text-[11px] text-mutedFg">${t}</span>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+      return wrapper;
+    }
+
+    function renderShots() {
+      const q = normalize(shotQuery);
+      const list = screenshots.filter(s => {
+        const hay = normalize(`${s.title} ${s.desc} ${s.tags.join(" ")}`);
+        return !q || hay.includes(q);
+      });
+
+      shotCount.textContent = list.length;
+
+      // Carousel: show top 8
+      carousel.innerHTML = "";
+      list.slice(0, 8).forEach(s => {
+        const card = makeShotCard(s, "carousel");
+        card.classList.add("min-w-[320px]","max-w-[320px]");
+        carousel.appendChild(card);
+      });
+
+      // Grid: all
+      shotGrid.innerHTML = "";
+      list.forEach(s => shotGrid.appendChild(makeShotCard(s, "grid")));
+    }
+
+    // ===== Modal =====
+    function openModal(id) {
+      const s = screenshots.find(x=>x.id===id);
+      if (!s) return;
+      activeShotId = id;
+      modalTitle.textContent = `${String(s.id).padStart(2,"0")} • ${s.title}`;
+      modalDesc.textContent = s.desc;
+      deviceTitle.textContent = `Process Pro AI — ${String(s.id).padStart(2,"0")}`;
+      modalImg.setAttribute("src", s.file);
+      modalImg.setAttribute("alt", `${String(s.id).padStart(2,"0")} — ${s.title} — ${s.desc}`);
+
+      const key = `shot:${s.id}`;
+      btnModalFav.textContent = isFav(key) ? "⭐ Favorito" : "☆ Favoritar";
+
+      modal.classList.remove("hidden");
+      setNoScroll(true);
+    }
+    function closeModal() {
+      modal.classList.add("hidden");
+      setNoScroll(false);
+    }
+    btnModalClose.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e)=>{
+      if (e.target === modal || e.target.classList.contains("modal-backdrop")) closeModal();
+    });
+    btnModalFav.addEventListener("click", ()=>{
+      if (!activeShotId) return;
+      const key = `shot:${activeShotId}`;
+      toggleFav(key);
+      btnModalFav.textContent = isFav(key) ? "⭐ Favorito" : "☆ Favoritar";
+      renderShots();
+      toast(isFav(key) ? "Print salvo nos favoritos." : "Print removido dos favoritos.", "success");
+    });
+
+    btnOpenFolder.addEventListener("click", ()=>{
+      if (!activeShotId) return;
+      const s = screenshots.find(x=>x.id===activeShotId);
+      toast(`assets/screenshots/${s.file.split("/").pop()}`, "info", "Caminho do arquivo");
+    });
+
+    btnCopyAlt.addEventListener("click", async ()=>{
+      try {
+        await navigator.clipboard.writeText(modalImg.getAttribute("alt") || "");
+        toast("Alt-text copiado.", "success");
+      } catch {
+        toast("Não foi possível copiar (permissão do navegador).", "warn");
+      }
+    });
+
+    btnUseInGuide.addEventListener("click", ()=>{
+      if (!activeShotId) return;
+      toast("Dica: use este print em um guia (selecionando um guia à esquerda).", "info");
+      closeModal();
+      scrollToId("guias");
+    });
+
+    // Keyboard nav for modal
+    document.addEventListener("keydown", (e)=>{
+      if (!modal.classList.contains("hidden")) {
+        if (e.key === "Escape") closeModal();
+        if (e.key === "ArrowRight") {
+          const idx = screenshots.findIndex(x=>x.id===activeShotId);
+          if (idx >= 0) openModal(screenshots[(idx+1) % screenshots.length].id);
+        }
+        if (e.key === "ArrowLeft") {
+          const idx = screenshots.findIndex(x=>x.id===activeShotId);
+          if (idx >= 0) openModal(screenshots[(idx-1 + screenshots.length) % screenshots.length].id);
+        }
+      }
+      if (!tour.classList.contains("hidden") && e.key === "Escape") closeTour();
+    });
+
+    // ===== Carousel buttons =====
+    btnPrev.addEventListener("click", ()=> carousel.scrollBy({ left: -360, behavior: "smooth" }));
+    btnNext.addEventListener("click", ()=> carousel.scrollBy({ left: 360, behavior: "smooth" }));
+
+    // ===== Guides =====
+    function renderGuideCards() {
+      guideCards.innerHTML = "";
+      guides.forEach(g=>{
+        const key = `guide:${g.id}`;
+        const fav = isFav(key);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lift rounded-2xl border border-border bg-white p-4 text-left shadow-sm";
+        btn.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-sm font-semibold">${g.title}</div>
+              <div class="mt-1 text-xs text-mutedFg">${g.subtitle}</div>
+            </div>
+            <div class="text-xs text-mutedFg">${fav ? "⭐" : "→"}</div>
+          </div>
+        `;
+        btn.onclick = ()=> selectGuide(g.id);
+        guideCards.appendChild(btn);
+      });
+    }
+
+    function selectGuide(id) {
+      const g = guides.find(x=>x.id===id);
+      if (!g) return;
+      activeGuideId = id;
+
+      guideTitle.textContent = g.title;
+      guideSubtitle.textContent = g.subtitle;
+
+      btnFavoriteGuide.classList.remove("hidden");
+      const key = `guide:${g.id}`;
+      btnFavoriteGuide.textContent = isFav(key) ? "⭐ Favoritado" : "☆ Favoritar";
+      btnFavoriteGuide.onclick = ()=>{
+        toggleFav(key);
+        btnFavoriteGuide.textContent = isFav(key) ? "⭐ Favoritado" : "☆ Favoritar";
+        renderGuideCards();
+        toast(isFav(key) ? "Guia salvo nos favoritos." : "Guia removido dos favoritos.", "success");
+      };
+
+      guideSteps.innerHTML = "";
+      const steps = document.createElement("div");
+      steps.className = "space-y-3";
+      steps.innerHTML = g.steps.map((t, i)=>`
+        <div class="rounded-2xl border border-border bg-white p-4">
+          <div class="flex gap-3">
+            <span class="mt-0.5 inline-flex h-7 w-7 items-center justify-center rounded-xl bg-muted text-xs font-semibold">${i+1}</span>
+            <div class="text-sm text-fg">${t}</div>
+          </div>
+        </div>
+      `).join("");
+
+      const shotsWrap = document.createElement("div");
+      shotsWrap.className = "mt-4";
+      shotsWrap.innerHTML = `
+        <div class="text-sm font-semibold">Telas recomendadas</div>
+        <div class="mt-3 grid gap-3 sm:grid-cols-3">
+          ${g.shots.map(id=>{
+            const s = screenshots.find(x=>x.id===id);
+            if (!s) return "";
+            const n = String(s.id).padStart(2,"0");
+            return `
+              <button type="button" class="rounded-2xl border border-border bg-white p-3 text-left hover:bg-muted transition" onclick="openModal(${s.id})">
+                <div class="text-xs font-semibold">${n} • ${s.title}</div>
+                <div class="mt-1 text-xs text-mutedFg line-clamp-2">${s.desc}</div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      guideSteps.appendChild(steps);
+      guideSteps.appendChild(shotsWrap);
+    }
+
+    // ===== FAQ =====
+    function renderFAQ(query="") {
+      const q = normalize(query);
+      const list = faqs.filter(f => {
+        const hay = normalize(`${f.q} ${f.a}`);
+        return !q || hay.includes(q);
+      });
+
+      faqList.innerHTML = "";
+      if (!list.length) {
+        faqList.innerHTML = `<div class="py-8 text-sm text-mutedFg">Nenhum resultado para sua busca.</div>`;
+        return;
+      }
+
+      list.forEach((f, idx)=>{
+        const item = document.createElement("div");
+        item.className = "py-3";
+        item.innerHTML = `
+          <button type="button" class="w-full text-left rounded-2xl px-3 py-3 hover:bg-muted transition flex items-center justify-between gap-4" aria-expanded="false">
+            <span class="text-sm font-semibold">${f.q}</span>
+            <span class="text-mutedFg">▸</span>
+          </button>
+          <div class="hidden px-3 pb-3 pt-1 text-sm text-mutedFg leading-relaxed">
+            ${f.a}
+          </div>
+        `;
+        const btn = item.querySelector("button");
+        const content = item.querySelector("div");
+        btn.addEventListener("click", ()=>{
+          const open = !content.classList.contains("hidden");
+          // close others for premium feel
+          $$("#faqList > div > div").forEach(x=>x.classList.add("hidden"));
+          $$("#faqList > div > button span:last-child").forEach(x=>x.textContent="▸");
+          if (!open) {
+            content.classList.remove("hidden");
+            btn.querySelector("span:last-child").textContent = "▾";
+            toast("FAQ aberto.", "info", "Central de Ajuda");
+          }
+        });
+        faqList.appendChild(item);
+      });
+    }
+
+    // ===== Search wiring =====
+    function syncSearch(value) {
+      const v = value || "";
+      globalSearch.value = v;
+      shotSearch.value = v;
+      faqSearch.value = v;
+
+      shotQuery = v;
+      renderShots();
+      renderFAQ(v);
+    }
+
+    globalSearch.addEventListener("input", (e)=> syncSearch(e.target.value));
+    shotSearch.addEventListener("input", (e)=> { shotQuery = e.target.value; renderShots(); });
+    faqSearch.addEventListener("input", (e)=> renderFAQ(e.target.value));
+
+    btnShotClear.addEventListener("click", ()=>{ shotSearch.value=""; shotQuery=""; renderShots(); });
+    btnSearchClear.addEventListener("click", ()=> syncSearch(""));    
+
+    // ===== Tour =====
+    const tourData = [
+      { title: "1) Primeiro acesso", text: "Faça login e conclua o onboarding da empresa.", goto: () => { closeTour(); openModal(1); } },
+      { title: "2) Dashboard", text: "Veja métricas e ações rápidas para criar POPs.", goto: () => { closeTour(); openModal(3); } },
+      { title: "3) Criar POP com IA", text: "Descreva o gargalo e o objetivo; a IA entrega o POP completo.", goto: () => { closeTour(); openModal(4); } },
+      { title: "4) Implementar com checklist", text: "Gere plano de ação e checklist, execute e acompanhe progresso.", goto: () => { closeTour(); openModal(9); } },
+      { title: "5) Relatórios", text: "Analise status, departamentos e evolução diária.", goto: () => { closeTour(); openModal(13); } }
+    ];
+
+    function openTour() {
+      tourStep = 0;
+      renderTour();
+      tour.classList.remove("hidden");
+      setNoScroll(true);
+    }
+    function closeTour() {
+      tour.classList.add("hidden");
+      setNoScroll(false);
+    }
+    function renderTour() {
+      tourTotal.textContent = String(tourData.length);
+      tourIndex.textContent = String(tourStep + 1);
+      tourSteps.innerHTML = tourData.map((t, i)=>`
+        <li class="rounded-2xl border border-border p-4 ${i===tourStep ? 'bg-primary/5 border-primary/30' : 'bg-white'}">
+          <div class="text-sm font-semibold">${t.title}</div>
+          <div class="mt-1 text-sm text-mutedFg">${t.text}</div>
+          ${i===tourStep ? `<button class="mt-3 rounded-2xl bg-primary px-4 py-2 text-sm font-semibold text-white hover:brightness-95 transition" onclick="window.__tourGo()">Ver esta tela</button>` : ""}
+        </li>
+      `).join("");
+      window.__tourGo = () => tourData[tourStep].goto();
+      btnTourPrev.disabled = tourStep === 0;
+      btnTourPrev.classList.toggle("opacity-50", tourStep === 0);
+      btnTourNext.textContent = tourStep === tourData.length - 1 ? "Finalizar" : "Próximo →";
+    }
+
+    btnTour.addEventListener("click", openTour);
+    btnTourClose.addEventListener("click", closeTour);
+    btnTourPrev.addEventListener("click", ()=>{ if (tourStep>0){ tourStep--; renderTour(); } });
+    btnTourNext.addEventListener("click", ()=>{
+      if (tourStep < tourData.length - 1) { tourStep++; renderTour(); }
+      else { closeTour(); toast("Tour concluído.", "success"); }
+    });
+    tour.addEventListener("click", (e)=>{
+      if (e.target === tour || e.target.classList.contains("modal-backdrop")) closeTour();
+    });
+
+    // ===== Init =====
+    function initNavStyles() {
+      // CSS for nav items
+      const style = document.createElement("style");
+      style.textContent = `
+        .nav-item { display:flex; align-items:center; gap:.6rem; padding:.7rem .9rem; border-radius: 14px; color: #111827; font-size: 14px; transition: background .15s ease, color .15s ease; }
+        .nav-item:hover { background: #f3f4f6; }
+        .nav-active { background: rgba(30,58,138,.08); color: #1e3a8a; font-weight: 600; }
+      `;
+      document.head.appendChild(style);
+    }
+
+    initNavStyles();
+    renderShots();
+    renderGuideCards();
+    renderFAQ();
+
+    // default guide selection
+    selectGuide("primeiro-acesso");
+  </script>
+</body>
+</html>
